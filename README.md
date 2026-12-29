@@ -1,4 +1,4 @@
-# TiTiler Cookbook
+# TiTiler Cookbook — design patterns for cloud-native raster APIs
 
 <!-- ZQM-START -->
 <!-- markdownlint-disable MD033 -->
@@ -11,9 +11,11 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+## Purpose and scope
+
 A **TiTiler cookbook** for serving cloud-native rasters as dynamic map tiles, STAC endpoints, and statistics APIs. Fleet observations recorded for TiTiler 0.25.0 include `/healthz` and `/redoc` checks on Node-1 and Node-3 as of October 2026; these observations do not validate the cookbook's six example patterns. All six patterns remain design-only pending their own runtime evidence. Verify current fleet versions and validate each pattern against your own data, software versions, and operating environment before adopting it.
 
-## Repository role and status
+## Status
 
 **Status:** Active, public — six pattern drafts documented (design-only, gate 1 target; runtime validation pending). The contract workflow checks example inventory, required entrypoints, Python compilation, and shell syntax; it does not launch TiTiler or verify tile, STAC, or statistics responses.
 
