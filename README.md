@@ -34,8 +34,10 @@ See [docs/installation.md](docs/installation.md) for software setup, platform pr
 
 ## Prerequisites
 
-- TiTiler 0.25.0 (Python virtual environment; application entry `titiler.application.main:app`)
+- Python 3.11+ with `titiler-application[server]==0.25.0` in an isolated virtual environment; entry `titiler.application.main:app` (see installation guide)
 - Python 3.11+
+- Rasterio for the synthetic COG generators
+- `curl` for endpoint probes
 - A COG to serve (see [cog-cookbook](https://github.com/ZQM-Computing/cog-cookbook) for creating one)
 - Bash
 
