@@ -38,17 +38,18 @@ ones — not the two example endpoints themselves.
    ```
 
    This writes `inputs/synthetic.tif` (64x64, synthetic values only).
-2. Install TiTiler 0.25.0 into a Python 3.11+ venv (install command and
-   package index: to confirm at validation) and set `<COG_URL>` in
-   `app.py` (or pass it per request — see the code comments).
-3. Run the custom application:
+2. Install TiTiler 0.25.0 into a Python 3.11+ venv as described in
+   `docs/installation.md`. The COG URL is passed per request as the
+   `url` query parameter; nothing is configured in `app.py`.
+3. Run the custom application bound to loopback:
 
    ```bash
-   uvicorn app:app --host <HOST> --port <PORT>
+   uvicorn app:app --host 127.0.0.1 --port 8000
    ```
 
-   Host and port are placeholders: to confirm at validation. Do not
-   copy a port from another pattern; none is stated as fact here.
+   Keep the bind on loopback for local tests: the per-request `url`
+   parameter is a server-side request forgery surface if the app is
+   exposed without restricting which hosts may be fetched.
 4. Probe the endpoints:
 
    ```bash
@@ -71,10 +72,13 @@ ones — not the two example endpoints themselves.
 - `/cog/info` returns the same band/bounds information as the stock
   TiTiler application for the synthetic COG.
 - `/custom/band-summary` returns a reduced summary (band index, min, max,
-  mean) for the requested band of the synthetic COG — once the
-  statistics-delegation TODO in `app.py` is completed at validation
-  (until then it raises `NotImplementedError` by design, so no fabricated
-  summary is ever served; `/custom/ping` and `/cog/info` work as written).
+  mean) for the requested band of the synthetic COG. The endpoint is
+  implemented in `app.py` by delegating to rio-tiler
+  `Reader.statistics()` and returning only `{bidx, min, max, mean}`; it
+  never serves fabricated or zero-filled statistics. This behaviour is
+  not runtime-validated in CI (compileall plus offline contract tests
+  only), so record a real response against the synthetic COG before
+  treating it as proven.
 - The generated API docs list both the `/cog/*` routes and the
   `/custom/*` routes.
 
@@ -84,14 +88,16 @@ expectation, not a recorded run.
 
 ## Failure behavior
 
-- Invalid input: a non-existent `bidx`, a missing `url`, or an
-  unreadable `<COG_URL>` passed to `/custom/band-summary` is expected
-  to produce an error response (HTTP 4xx/5xx) and no summary, rather
-  than a summary for a different band or raster.
-- No-result case: a COG with no data in the requested band, or a URL
-  that resolves to a non-raster, is expected to error rather than
-  return a fabricated summary with zeroed statistics. The exact status
-  code is to confirm at validation.
+- Invalid input: a `bidx` beyond the dataset's band count returns HTTP
+  400; a missing `url` fails FastAPI query validation; an unreadable
+  `<COG_URL>` returns HTTP 422. None of these returns a summary for a
+  different band or raster, and error details do not echo the submitted
+  URL.
+- No-result case: a band with no valid pixels, statistics missing for
+  the requested band, or a URL that resolves to a non-raster returns
+  HTTP 422 rather than a fabricated summary with zeroed statistics.
+  These status codes are as implemented in `app.py`; they are not yet
+  confirmed by a recorded runtime run.
 - If the custom router fails to mount (for example, an import error at
   startup), the application fails to start loudly instead of silently
   serving only the stock routes — check startup logs before probing.
@@ -105,8 +111,7 @@ screenshot, or live response is claimed.
 
 ## Gate-3 proof
 
-What would prove runtime validation: first complete the
-statistics-delegation TODO in `app.py` against TiTiler 0.25.0, then run
+What would prove runtime validation: run
 `uvicorn app:app` with TiTiler 0.25.0 in a Python 3.11+ venv on Node-1
 or Node-3 — the nodes where stock `/healthz` and `/redoc` were verified
 per the seed — using `inputs/generate_cog.py`, and record the

@@ -49,7 +49,7 @@ Use `http://127.0.0.1:8000` as the local `TITILER_URL`. The examples use URL-bas
 - **02 — Rescaling:** local float COG; `curl`; Rasterio for its generator.
 - **03 — STAC endpoints:** TiTiler STAC extension (included by the application distribution's `titiler-extensions[cogeo,stac]` dependency), plus a separately provisioned pgSTAC 0.10.0 / stac-fastapi.pgstac 7.1.0 catalog. Catalog compatibility and endpoint payloads remain unverified.
 - **04 — Statistics:** local multiband COG; `curl`; Rasterio for its generator.
-- **05 — Custom application:** FastAPI/TiTiler app dependencies plus Uvicorn; its `band-summary` endpoint intentionally raises `NotImplementedError` until its TODO is completed.
+- **05 — Custom application:** FastAPI/TiTiler app dependencies plus Uvicorn and rio-tiler (a TiTiler core dependency); its `band-summary` endpoint delegates to rio-tiler `Reader.statistics()` and returns `{bidx, min, max, mean}` for the requested band, with explicit 400/422 errors instead of fabricated values. It is compile-checked and contract-tested offline only, not runtime-validated in CI.
 - **06 — Full workflow:** Rasterio, `curl`, optional `jq`, TiTiler, and a disposable pgSTAC/stac-fastapi catalog. The pattern POSTs a catalog item and mutates catalog state; use only a throwaway catalog/database and unique test collection/item IDs.
 
 ## Validation boundary
